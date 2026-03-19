@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlaBlaCar – Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap');
+
+  :root {
+    --blue: #00b2ff;
+    --blue-dark: #003580;
+    --blue-mid: #0084d6;
+    --green: #2e7d32;
+    --green-light: #e8f5e9;
+    --red: #d32f2f;
+    --gray-light: #f5f7fa;
+    --gray-mid: #e0e4ea;
+    --gray-text: #6b7280;
+    --text: #1a1a2e;
+    --white: #ffffff;
+    --border: #e0e4ea;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --badge-new: #ff6b35;
+    --badge-flex: #7c3aed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: #eef1f6;
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* ── APP SHELL ── */
+  #app {
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--blue-dark);
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--gray-light);
+    border-radius: 40px;
+    padding: 3px;
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 40px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-text);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Nunito Sans', sans-serif;
+  }
+
+  .nav-tab.active {
+    background: var(--blue-mid);
+    color: white;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    border-top: 1px solid var(--border);
+    display: flex;
+    background: white;
+    position: sticky;
+    bottom: 0;
+  }
+
+  .bottom-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gray-text);
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .bottom-btn.active { color: var(--blue-mid); }
+  .bottom-btn svg { width: 22px; height: 22px; }
+
+  /* ── PAGE CONTAINER ── */
+  .page { padding: 24px 20px; flex: 1; }
+  .page-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  /* ── STEP INDICATOR ── */
+  .step-bar {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px 16px;
+  }
+  .step-dot {
+    height: 4px;
+    flex: 1;
+    border-radius: 4px;
+    background: var(--gray-mid);
+    transition: background 0.3s;
+  }
+  .step-dot.done { background: var(--blue-mid); }
+
+  /* ── INPUT ── */
+  .input-field {
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: 'Nunito Sans', sans-serif;
+    outline: none;
+    transition: border 0.2s;
+    background: var(--gray-light);
+  }
+
+  .input-field:focus { border-color: var(--blue-mid); background: white; }
+
+  .input-group { margin-bottom: 16px; }
+  .input-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  /* ── BUTTON ── */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 40px;
+    border: none;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--blue-mid);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--blue-mid);
+    border: 2px solid var(--blue-mid);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray-text);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .btn-success {
+    background: var(--green);
+    color: white;
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 2px solid var(--red);
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .badge-new {
+    background: #fff3ee;
+    color: var(--badge-new);
+    border: 1px solid #ffcfb8;
+  }
+
+  .badge-flex {
+    background: #f3f0ff;
+    color: var(--badge-flex);
+    border: 1px solid #c4b5fd;
+  }
+
+  .badge-green {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid #a5d6a7;
+  }
+
+  .badge-blue {
+    background: #e3f2fd;
+    color: var(--blue-mid);
+    border: 1px solid #90caf9;
+  }
+
+  /* ── TRIP CARD (search results) ── */
+  .trip-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.1s;
+    box-shadow: var(--shadow);
+  }
+
+  .trip-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.12); transform: translateY(-1px); }
+
+  .trip-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .trip-line {
+    flex: 1;
+    height: 2px;
+    background: var(--blue-mid);
+    position: relative;
+  }
+
+  .trip-line::before, .trip-line::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue-mid);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .trip-line::before { left: -4px; }
+  .trip-line::after { right: -4px; }
+
+  .trip-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .driver-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--gray-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--blue-dark);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .avatar-sm {
+    width: 28px; height: 28px;
+    font-size: 11px;
+  }
+
+  .trip-price {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  /* ── TOGGLE ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-label { font-size: 14px; font-weight: 600; }
+  .toggle-label small { display: block; color: var(--gray-text); font-size: 12px; font-weight: 400; }
+
+  .toggle {
+    width: 48px; height: 26px;
+    border-radius: 13px;
+    background: var(--gray-mid);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: none;
+    flex-shrink: 0;
+  }
+
+  .toggle.on { background: var(--blue-mid); }
+
+  .toggle::after {
+    content: '';
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: white;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle.on::after { left: 25px; }
+
+  /* ── CHECKLIST OPTION ── */
+  .option-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    gap: 12px;
+  }
+
+  .option-row:last-child { border-bottom: none; }
+
+  .option-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--gray-mid);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+
+  .option-check.checked {
+    background: var(--blue-mid);
+    border-color: var(--blue-mid);
+  }
+
+  .option-text strong { font-size: 14px; font-weight: 700; }
+  .option-text span { display: block; font-size: 12px; color: var(--gray-text); margin-top: 2px; }
+
+  /* ── COUNTER ── */
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 24px;
+  }
+
+  .counter-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--blue-mid);
+    background: transparent;
+    color: var(--blue-mid);
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .counter-btn:hover { background: var(--blue-mid); color: white; }
+  .counter-value {
+    font-family: 'Nunito', sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--text);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ── MAP PLACEHOLDER ── */
+  .map-placeholder {
+    background: linear-gradient(135deg, #d4e9f7 0%, #b8d9f0 50%, #a0c8e8 100%);
+    height: 200px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .map-placeholder svg { opacity: 0.3; }
+
+  /* ── SIMILAR TRIPS ── */
+  .similar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .similar-route { font-size: 13px; color: var(--gray-text); }
+  .similar-price {
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  /* ── STEP ITEM ── */
+  .step-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .step-item:last-child { border-bottom: none; }
+
+  .step-check {
+    width: 20px; height: 20px;
+    border: 2px solid var(--gray-mid);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .step-check.checked { background: var(--blue-mid); border-color: var(--blue-mid); }
+
+  .step-info { flex: 1; }
+  .step-name { font-size: 13px; font-weight: 700; }
+  .step-addr { font-size: 11px; color: var(--gray-text); }
+
+  .step-impact {
+    background: #e3f2fd;
+    color: var(--blue-mid);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 40px;
+    white-space: nowrap;
+  }
+
+  /* ── BANNER ── */
+  .banner-success {
+    background: var(--green);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { padding: 8px 0; }
+  .tl-item { display: flex; gap: 16px; align-items: flex-start; }
+  .tl-left { width: 50px; flex-shrink: 0; text-align: right; font-size: 13px; font-weight: 700; color: var(--blue-mid); }
+  .tl-spine { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue-mid); flex-shrink: 0; }
+  .tl-line { width: 2px; flex: 1; background: var(--blue-mid); min-height: 20px; }
+  .tl-content { padding-bottom: 12px; flex: 1; }
+  .tl-place { font-weight: 700; font-size: 14px; }
+  .tl-addr { font-size: 12px; color: var(--gray-text); }
+  .tl-detour { font-size: 11px; background: #e3f2fd; color: var(--blue-mid); padding: 2px 8px; border-radius: 40px; display: inline-block; margin-top: 3px; font-weight: 700; }
+
+  /* ── BOOKING NOTIFICATION ── */
+  .notif-bar {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+
+  .notif-bar .icon { font-size: 18px; }
+  .notif-text { flex: 1; }
+  .notif-title { font-weight: 700; font-size: 13px; color: #f57f17; }
+  .notif-sub { font-size: 11px; color: var(--gray-text); }
+
+  /* ── LARGE OPTION ROW ── */
+  .large-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .large-option:hover { border-color: var(--blue-mid); background: #f0f8ff; }
+  .large-option.selected { border-color: var(--blue-mid); background: #e3f2fd; }
+
+  .large-option-text strong { font-size: 14px; font-weight: 700; }
+  .large-option-text span { display: block; font-size: 12px; color: var(--gray-text); margin-top: 2px; }
+
+  /* ── PRICE BADGE ── */
+  .recommended-badge {
+    background: var(--green);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 40px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .price-display {
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .price-amount {
+    font-family: 'Nunito', sans-serif;
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--green);
+  }
+
+  .price-currency { font-size: 28px; }
+
+  /* ── INSURANCE ── */
+  .insurance-icon { text-align: center; padding: 24px 0 16px; font-size: 64px; }
+
+  .check-list { list-style: none; padding: 0; }
+  .check-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .check-list li::before { content: '✓'; color: var(--green); font-weight: 900; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── SEARCH HOME ── */
+  .search-home {
+    background: linear-gradient(160deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    padding: 32px 20px 24px;
+    color: white;
+  }
+
+  .search-home h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .search-box {
+    background: white;
+    border-radius: var(--radius);
+    padding: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+
+  .search-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .search-row:last-child { border-bottom: none; }
+  .search-row input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--text);
+  }
+
+  .search-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-start { background: var(--blue-mid); }
+  .dot-end { background: var(--text); }
+
+  .search-vertical-line {
+    width: 2px; height: 20px;
+    background: var(--border);
+    margin-left: 4px;
+  }
+
+  /* ── FILTER TAGS ── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 20px;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+
+  .filter-tag {
+    padding: 6px 14px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+  }
+
+  .filter-tag.active {
+    background: var(--blue-mid);
+    color: white;
+    border-color: var(--blue-mid);
+  }
+
+  /* ── TRIPS LIST ── */
+  .trips-list { padding: 0 20px 16px; flex: 1; }
+  .section-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 16px 0 10px;
+  }
+
+  /* ── MY TRIPS ── */
+  .my-trip-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+    box-shadow: var(--shadow);
+  }
+
+  .my-trip-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+
+  .my-trip-date {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gray-text);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .my-trip-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .has-notif { position: relative; }
+  .notif-dot {
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 10px; height: 10px;
+    background: var(--red);
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  /* ── PROFILE ── */
+  .profile-header {
+    background: linear-gradient(160deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    padding: 32px 20px 24px;
+    text-align: center;
+    color: white;
+  }
+
+  .profile-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 900;
+    margin: 0 auto 12px;
+    border: 3px solid rgba(255,255,255,0.5);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .profile-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .profile-rating {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .profile-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .profile-menu-item:hover { background: var(--gray-light); }
+  .profile-menu-left { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+  .profile-icon { font-size: 20px; }
+
+  /* ── DETAIL TRIP ── */
+  .trip-detail-header {
+    background: linear-gradient(160deg, var(--blue-dark) 0%, #0066b2 100%);
+    padding: 20px;
+    color: white;
+  }
+
+  .trip-detail-route {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .trip-detail-meta {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .driver-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .driver-info strong { font-size: 15px; font-weight: 800; display: block; }
+  .driver-info span { font-size: 12px; color: var(--gray-text); }
+
+  .stars { color: #ffc107; font-size: 13px; }
+
+  /* ── BOOKING RECEIVED ── */
+  .booking-success {
+    padding: 32px 20px 24px;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 20px;
+  }
+
+  /* ── FLEX BOOKING CARD ── */
+  .flex-booking-card {
+    background: #f3f0ff;
+    border: 1px solid #c4b5fd;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .flex-booking-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  /* ── SELECT ── */
+  .select-field {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--gray-light);
+    font-family: 'Nunito Sans', sans-serif;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  /* ── TIME INPUT ── */
+  .time-display {
+    background: var(--gray-light);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: border 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .time-arrow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .time-arrow button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--blue-mid);
+    line-height: 1;
+  }
+
+  /* ── BACK BTN ── */
+  .back-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--blue-mid);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px 8px;
+    gap: 12px;
+  }
+
+  .page-header-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* spacer */
+  .spacer-12 { height: 12px; }
+  .spacer-20 { height: 20px; }
+
+  /* Flex booking request */
+  .flex-request-card {
+    border: 2px solid var(--badge-flex);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #faf9ff;
+  }
+
+  /* ── ROUTE OPTION ── */
+  .route-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .route-option.selected { border-color: var(--blue-mid); background: #e3f2fd; }
+
+  .radio-circle {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-mid);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .route-option.selected .radio-circle { border-color: var(--blue-mid); }
+  .route-option.selected .radio-circle::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--blue-mid); }
+
+  .route-info strong { font-size: 14px; font-weight: 700; display: block; }
+  .route-info span { font-size: 12px; color: var(--gray-text); }
+
+  /* ── CONFIRM VERIFICATION ── */
+  .verify-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .verify-icon { font-size: 18px; }
+  .verify-text { flex: 1; font-size: 14px; }
+  .verify-status { font-size: 18px; }
+
+  /* ── CALENDAR ── */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+
+  .cal-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--gray-text);
+    padding: 6px 0;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .cal-day:hover { background: var(--gray-light); }
+  .cal-day.selected { background: var(--blue-mid); color: white; font-weight: 800; }
+  .cal-day.today { border: 2px solid var(--blue-mid); color: var(--blue-mid); }
+  .cal-day.empty { cursor: default; }
+
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .cal-arrow {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--blue-mid);
+    padding: 4px 8px;
+  }
+
+  /* Animation */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen.active > * {
+    animation: slideUp 0.25s ease both;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a2e;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 1000;
+    animation: slideUp 0.3s ease;
+    white-space: nowrap;
+  }
+
+  /* ── PUBLISH TOPBAR (back arrow + step bar) ── */
+  .publish-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .publish-topbar .back-btn {
+    font-size: 22px;
+    color: var(--blue-mid);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.15s;
+  }
+
+  .publish-topbar .back-btn:hover {
+    background: var(--gray-light);
+  }
+
+  .publish-topbar .step-bar {
+    padding: 0;
+    flex: 1;
+    margin: 0;
+  }
+
+  .textarea-field {
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 14px;
+    font-family: 'Nunito Sans', sans-serif;
+    resize: none;
+    outline: none;
+    background: var(--gray-light);
+    height: 80px;
+    transition: border 0.2s;
+  }
+
+  .textarea-field:focus { border-color: var(--blue-mid); background: white; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ TOP NAV ═══ -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="20" r="10" fill="#0084d6"/>
+        <circle cx="28" cy="20" r="10" fill="#00b2ff"/>
+      </svg>
+      BlaBlaCar
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-driver" onclick="switchMode('driver')">Conducteur</button>
+      <button class="nav-tab" id="tab-passenger" onclick="switchMode('passenger')">Passager</button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!--               DRIVER SCREENS               -->
+  <!-- ═══════════════════════════════════════════ -->
+
+  <!-- DRIVER HOME: My Trips -->
+  <div class="screen active" id="screen-driver-home">
+    <div style="padding:20px 20px 0;">
+      <div class="section-title">Vos trajets</div>
+
+      <!-- Trip with booking request -->
+      <div class="my-trip-card has-notif" onclick="goto('screen-driver-trip-detail')">
+        <div class="notif-dot"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span style="background:#fff3cd;color:#856404;font-size:11px;font-weight:800;padding:3px 8px;border-radius:40px;">🔔 Demande de réservation !</span>
+        </div>
+        <div class="my-trip-date">Mar. 23 Juin</div>
+        <div class="my-trip-route">
+          <span>Paris</span>
+          <div class="trip-line" style="flex:1;height:2px;background:var(--blue-mid);position:relative;">
+            <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gray-text);font-weight:600;white-space:nowrap;">0h50</span>
+          </div>
+          <span>Creil</span>
+        </div>
+        <div style="font-size:11px;color:var(--gray-text);margin-top:4px;">08:00 → 08:50</div>
+      </div>
+
+      <!-- Normal trips -->
+      <div class="my-trip-card" onclick="goto('screen-driver-trip-paris-nantes')">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span class="badge badge-flex">⚡ Trajet flexible</span>
+        </div>
+        <div class="my-trip-date">Jeu. 13 Août</div>
+        <div class="my-trip-route">
+          <span>Paris</span>
+          <div class="trip-line" style="flex:1;height:2px;background:var(--blue-mid);position:relative;">
+            <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gray-text);font-weight:600;white-space:nowrap;">4h20</span>
+          </div>
+          <span>Nantes</span>
+        </div>
+        <div style="font-size:11px;color:var(--gray-text);margin-top:4px;">08:50 → 13:10</div>
+      </div>
+
+      <div class="my-trip-card">
+        <div class="my-trip-date">Mer. 19 Août</div>
+        <div class="my-trip-route">
+          <span>Nantes</span>
+          <div class="trip-line" style="flex:1;height:2px;background:var(--blue-mid);position:relative;">
+            <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gray-text);font-weight:600;white-space:nowrap;">4h00</span>
+          </div>
+          <span>Paris</span>
+        </div>
+        <div style="font-size:11px;color:var(--gray-text);margin-top:4px;">08:00 → 12:00</div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+    <div style="bottom-nav-spacer:true;height:70px;"></div>
+  </div>
+
+  <!-- DRIVER TRIP DETAIL (Paris→Creil with booking request) -->
+  <div class="screen" id="screen-driver-trip-detail">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-driver-home')">← Retour</button>
+    </div>
+
+    <div style="padding:0 20px 16px;">
+      <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;text-align:center;margin-bottom:4px;">Plan de route</div>
+    </div>
+
+    <div class="notif-bar" onclick="goto('screen-driver-booking-request')" style="margin:0 20px 16px;">
+      <span class="icon">🔔</span>
+      <div class="notif-text">
+        <div class="notif-title">Une demande de réservation !</div>
+        <div class="notif-sub">Répondez avant 19:40 aujourd'hui</div>
+      </div>
+      <span>›</span>
+    </div>
+
+    <div style="padding:0 20px;">
+      <div style="font-size:14px;font-weight:800;margin-bottom:12px;color:var(--gray-text);">mar. 23 juin</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left">08:00</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-place">Paris 🗺</div>
+            <div class="tl-addr">232 Rue du Faubourg Saint-Martin, Paris</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left" style="color:#7c3aed;font-size:12px;">08:20<br/>- 08:30</div>
+          <div class="tl-spine"><div class="tl-dot" style="background:#7c3aed;"></div><div class="tl-line" style="background:#7c3aed;"></div></div>
+          <div class="tl-content">
+            <div class="tl-place" style="color:#7c3aed;">Fosses <span class="tl-detour">+13 min (2 km)</span></div>
+            <div class="tl-addr">Parking E-Leclerc</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">08:50</div>
+          <div class="tl-spine"><div class="tl-dot"></div></div>
+          <div class="tl-content">
+            <div class="tl-place">Creil 🗺</div>
+            <div class="tl-addr">Creil</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="color:var(--gray-text);font-size:13px;text-align:center;padding:8px 0;">Aucun passager pour ce trajet</div>
+      <div class="divider"></div>
+
+      <div class="large-option" style="margin-top:8px;" onclick="alert('Annonce en ligne – 2 vues')">
+        <div class="large-option-text">
+          <strong>Voir votre annonce en ligne</strong>
+          <span>2 vues</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="large-option" onclick="alert('Modification du trajet')">
+        <div class="large-option-text"><strong>Modifier votre annonce</strong></div>
+        <span>›</span>
+      </div>
+
+      <div class="large-option" onclick="alert('Aide BlaBlaCar')">
+        <div class="large-option-text"><strong>Obtenir de l'aide</strong></div>
+        <span>›</span>
+      </div>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+
+  <!-- DRIVER BOOKING REQUEST DETAIL -->
+  <div class="screen" id="screen-driver-booking-request">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-driver-trip-detail')">← Retour</button>
+    </div>
+    <div style="padding:0 20px;">
+      <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;text-align:center;margin-bottom:4px;">Demande de réservation</div>
+      <div style="text-align:center;color:var(--badge-flex);font-weight:700;font-size:13px;margin-bottom:16px;">
+        ⚡ Nouvelle proposition d'étape : <span class="tl-detour">+13 min (2 km)</span>
+      </div>
+
+      <div class="map-placeholder" style="height:160px;">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="var(--blue-dark)">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+
+      <div style="font-size:13px;font-weight:800;margin-bottom:12px;color:var(--gray-text);">mar. 23 juin</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left">08:00</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-place">Paris</div><div class="tl-addr">232 Rue du Faubourg Saint-Martin</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left" style="color:#7c3aed;font-size:12px;">08:20<br/>-08:30</div>
+          <div class="tl-spine"><div class="tl-dot" style="background:#7c3aed;"></div><div class="tl-line" style="background:#7c3aed;"></div></div>
+          <div class="tl-content">
+            <div class="tl-place" style="color:#7c3aed;">Fosses <span class="tl-detour">+13 min (2 km)</span></div>
+            <div class="tl-addr">Parking E-Leclerc</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">08:50</div>
+          <div class="tl-spine"><div class="tl-dot"></div></div>
+          <div class="tl-content"><div class="tl-place">Creil</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="driver-card">
+        <div class="avatar" style="width:48px;height:48px;font-size:18px;">N</div>
+        <div class="driver-info" style="flex:1;">
+          <strong>Nella</strong>
+          <span>⭐ 4.25/5 · 4 avis</span>
+        </div>
+        <span style="color:var(--blue-mid);font-size:20px;">›</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:18px;">✅</span>
+        <span style="font-size:13px;">N'annule jamais ses réservations</span>
+      </div>
+
+      <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+        <div style="color:var(--blue-mid);font-weight:700;font-size:14px;cursor:pointer;">💬 Contacter Nella</div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Pour 1 place</div>
+          <div style="font-size:12px;color:var(--gray-text);">Paiement en ligne</div>
+        </div>
+        <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;">2 €</div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-danger" style="width:auto;flex:1;" onclick="goto('screen-driver-home');showToast('Demande refusée')">Refuser</button>
+        <button class="btn btn-success" style="flex:2;" onclick="goto('screen-driver-home');showToast('✅ Demande acceptée !')">Accepter</button>
+      </div>
+    </div>
+    <div style="height:32px;"></div>
+  </div>
+
+  <!-- DRIVER TRIP DETAIL: Paris→Nantes (flexible) -->
+  <div class="screen" id="screen-driver-trip-paris-nantes">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-driver-home')">← Retour</button>
+    </div>
+    <div style="padding:0 20px 16px;">
+      <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;text-align:center;margin-bottom:4px;">Plan de route</div>
+      <div style="text-align:center;"><span class="badge badge-flex">⚡ Trajet flexible</span></div>
+    </div>
+
+    <div style="padding:0 20px;">
+      <div style="font-size:13px;font-weight:800;color:var(--gray-text);margin-bottom:12px;">Jeu. 13 Août</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left">08:50</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-place">Paris-10E</div><div class="tl-addr">232 Rue du Faubourg Saint-Martin</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left" style="color:var(--badge-flex);font-size:11px;">Étapes flexibles</div>
+          <div class="tl-spine"><div class="tl-dot" style="background:var(--badge-flex);border-radius:2px;"></div><div class="tl-line" style="background:var(--badge-flex);border-style:dashed;border-width:1px;border-right:none;"></div></div>
+          <div class="tl-content">
+            <div style="color:var(--badge-flex);font-size:12px;font-style:italic;">Les passagers peuvent proposer des étapes dans les limites définies (max. 20 km, 30 min, 2 étapes)</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">13:10</div>
+          <div class="tl-spine"><div class="tl-dot"></div></div>
+          <div class="tl-content"><div class="tl-place">Nantes</div></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="color:var(--gray-text);font-size:13px;text-align:center;padding:8px 0;">0 passager · 2 demandes en attente</div>
+      <div class="divider"></div>
+      <div class="large-option" onclick="alert('Annonce flexible en ligne')">
+        <div class="large-option-text"><strong>Voir votre annonce en ligne</strong><span>8 vues</span></div>
+        <span>›</span>
+      </div>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+
+  <!-- ═══ PUBLISH FLOW ═══ -->
+
+  <!-- PUBLISH 01: D'où partez-vous? (empty) -->
+  <div class="screen" id="screen-publish-01">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-driver-home')">←</button>
+      <div id="psb-01" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">D'où partez-vous ?</div>
+      <div class="input-group">
+        <input class="input-field" type="text" placeholder="Saisissez l'adresse précise" id="departure-input" oninput="debounceDeparture(this.value)">
+      </div>
+      <div id="departure-suggestions"></div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 02: D'où partez-vous? (with map) -->
+  <div class="screen" id="screen-publish-02">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-01')">←</button>
+      <div id="psb-02" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">D'où partez-vous ?</div>
+      <div class="input-group">
+        <input class="input-field" type="text" value="234 Rue du Faubourg Saint-Martin, Paris">
+      </div>
+      <div class="map-placeholder">
+        <div style="text-align:center;color:var(--blue-dark);">
+          <div style="font-size:36px;">📍</div>
+          <div style="font-size:12px;font-weight:700;margin-top:8px;">Paris, 10ème</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-03')">Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 03: Où allez-vous? -->
+  <div class="screen" id="screen-publish-03">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-02')">←</button>
+      <div id="psb-03" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Où allez-vous ?</div>
+      <div class="input-group">
+        <input class="input-field" type="text" value="Nantes" style="border-color:var(--blue-mid);">
+      </div>
+      <div class="card" style="cursor:pointer;border-color:var(--blue-mid);background:#f0f8ff;" onclick="goto('screen-publish-04')">
+        <div style="font-weight:700;">Nantes</div>
+        <div style="font-size:12px;color:var(--gray-text);">Rue Georges Clemenceau, Nantes, France</div>
+      </div>
+      <div class="card" style="cursor:pointer;" onclick="goto('screen-publish-04')">
+        <div style="font-weight:700;">La librairie-boutique du Musée d'arts de Nantes</div>
+        <div style="font-size:12px;color:var(--gray-text);">Rue Georges Clemenceau, Nantes, France</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 04: Quand partez-vous? (calendar) -->
+  <div class="screen" id="screen-publish-04">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-03')">←</button>
+      <div id="psb-04" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Quand partez-vous ?</div>
+      <div class="cal-nav">
+        <button class="cal-arrow">‹</button>
+        <span>Mars</span>
+        <button class="cal-arrow">›</button>
+      </div>
+      <div class="calendar-grid">
+        <div class="cal-header">Lun</div><div class="cal-header">Mar</div><div class="cal-header">Mer</div>
+        <div class="cal-header">Jeu</div><div class="cal-header">Ven</div><div class="cal-header">Sam</div><div class="cal-header">Dim</div>
+        <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+        <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day">1</div>
+        <div class="cal-day selected" id="cal-2" onclick="selectDate(this)">2</div>
+        <div class="cal-day" onclick="selectDate(this)">3</div><div class="cal-day" onclick="selectDate(this)">4</div>
+        <div class="cal-day" onclick="selectDate(this)">5</div><div class="cal-day" onclick="selectDate(this)">6</div>
+        <div class="cal-day" onclick="selectDate(this)">7</div><div class="cal-day" onclick="selectDate(this)">8</div>
+        <div class="cal-day" onclick="selectDate(this)">9</div><div class="cal-day" onclick="selectDate(this)">10</div>
+        <div class="cal-day" onclick="selectDate(this)">11</div><div class="cal-day" onclick="selectDate(this)">12</div>
+        <div class="cal-day" onclick="selectDate(this)">13</div><div class="cal-day" onclick="selectDate(this)">14</div>
+        <div class="cal-day" onclick="selectDate(this)">15</div>
+        <div class="cal-day" onclick="selectDate(this)">16</div><div class="cal-day" onclick="selectDate(this)">17</div>
+        <div class="cal-day" onclick="selectDate(this)">18</div><div class="cal-day today" onclick="selectDate(this)">19</div>
+        <div class="cal-day" onclick="selectDate(this)">20</div><div class="cal-day" onclick="selectDate(this)">21</div>
+        <div class="cal-day" onclick="selectDate(this)">22</div>
+        <div class="cal-day" onclick="selectDate(this)">23</div><div class="cal-day" onclick="selectDate(this)">24</div>
+        <div class="cal-day" onclick="selectDate(this)">25</div><div class="cal-day" onclick="selectDate(this)">26</div>
+        <div class="cal-day" onclick="selectDate(this)">27</div><div class="cal-day" onclick="selectDate(this)">28</div>
+        <div class="cal-day" onclick="selectDate(this)">29</div>
+        <div class="cal-day" onclick="selectDate(this)">30</div><div class="cal-day" onclick="selectDate(this)">31</div>
+      </div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-05')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 05: Heure -->
+  <div class="screen" id="screen-publish-05">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-04')">←</button>
+      <div id="psb-05" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">À quelle heure souhaitez-vous retrouver vos passagers ?</div>
+      <div class="time-display">
+        <div class="time-arrow">
+          <button onclick="changeTime('h',1)">▲</button>
+          <button onclick="changeTime('h',-1)">▼</button>
+        </div>
+        <span id="time-hour">08</span>:<span id="time-min">00</span>
+        <div class="time-arrow">
+          <button onclick="changeTime('m',1)">▲</button>
+          <button onclick="changeTime('m',-1)">▼</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-06a')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 06a: Route -->
+  <div class="screen" id="screen-publish-06a">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-05')">←</button>
+      <div id="psb-06a" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Quelle route prenez-vous ?</div>
+      <div class="map-placeholder" style="height:180px;">
+        <div style="text-align:center;color:var(--blue-dark);">
+          <div style="font-size:32px;">🗺</div>
+          <div style="font-size:12px;font-weight:700;margin-top:6px;">Paris → Nantes</div>
+        </div>
+      </div>
+      <div class="route-option selected" id="route-1" onclick="selectRoute('route-1')">
+        <div class="radio-circle"></div>
+        <div class="route-info">
+          <strong>4h 3 min – Péages</strong>
+          <span>390 km · A11</span>
+        </div>
+      </div>
+      <div class="route-option" id="route-2" onclick="selectRoute('route-2')">
+        <div class="radio-circle"></div>
+        <div class="route-info">
+          <strong>5h 56 min – Sans péages</strong>
+          <span>460 km · N12</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="goto('screen-publish-06b')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 06b: Étapes – choix de mode -->
+  <div class="screen" id="screen-publish-06b">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-06a')">←</button>
+      <div id="psb-06b" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Ajoutez des étapes pour trouver plus de passagers</div>
+
+      <div class="large-option selected" id="flex-opt" onclick="selectStopMode('flex')">
+        <div class="large-option-text">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>Je suis flexible sur les étapes</strong>
+            <span style="background:#e3f2fd;color:var(--blue-mid);font-size:10px;padding:2px 8px;border-radius:40px;font-weight:800;white-space:nowrap;">recommandé</span>
+          </div>
+          <span>Je laisse les voyageurs me proposer des étapes, dans les limites que je définis. Je peux les refuser.</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="large-option" id="manual-opt" onclick="selectStopMode('manual')">
+        <div class="large-option-text">
+          <strong>Je renseigne mes étapes</strong>
+          <span>Je définis moi-même les étapes que je veux faire sur mon trajet.</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="large-option" id="no-opt" onclick="selectStopMode('none')">
+        <div class="large-option-text">
+          <strong>Je ne veux pas faire d'étape</strong>
+          <span>Attention, les trajets sans étapes ont moins de chance de trouver preneur.</span>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 07: Limites de flexibilité (si flexible) -->
+  <div class="screen" id="screen-publish-07">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-06b')">←</button>
+      <div id="psb-07" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Définissez vos limites de flexibilité</div>
+
+      <div class="input-group">
+        <div class="input-label">Détour maximum (km)</div>
+        <select class="select-field">
+          <option>5 km</option><option>10 km</option><option selected>20 km</option><option>30 km</option><option>50 km</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">Détour maximum (minutes)</div>
+        <select class="select-field">
+          <option>10 min</option><option>20 min</option><option selected>30 min</option><option>45 min</option><option>60 min</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">Nombre d'étapes maximum</div>
+        <select class="select-field">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" onclick="goto('screen-publish-08')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 07 (manual): Étapes manuelles -->
+  <div class="screen" id="screen-publish-07-manual">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-06b')">←</button>
+      <div id="psb-07m" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Ajoutez des étapes pour trouver plus de passagers</div>
+      <div style="font-size:13px;font-weight:700;color:var(--gray-text);text-align:center;margin-bottom:12px;">Trajet total : 390 km · 4h23</div>
+
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Le Mans</div><div class="step-addr">Parking de covoiturage du Mans Centre Université</div></div>
+        <div class="step-impact">+13 min (2 km)</div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Angers</div><div class="step-addr">Parking de covoiturage Angers Ouest</div></div>
+        <div class="step-impact">+14 min (1 km)</div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Chartres</div><div class="step-addr">Parking de covoiturage d'Ablis – A11 Sortie 1</div></div>
+        <div class="step-impact">+13 min (2 km)</div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Tours</div><div class="step-addr">Parking covoiturage Marmoutier, 9061 Quai de Marmoutier</div></div>
+        <div class="step-impact" style="background:#fff3ee;color:var(--badge-new);">+55 min (76 km)</div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Laval</div><div class="step-addr">Parking de covoiturage de Laval Est</div></div>
+        <div class="step-impact" style="background:#fff3ee;color:var(--badge-new);">+57 min (72 km)</div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-check"></div>
+        <div class="step-info"><div class="step-name">Ancenis</div><div class="step-addr">Parking de covoiturage d'Ancenis Sud</div></div>
+        <div class="step-impact">+16 min (3 km)</div>
+      </div>
+
+      <div style="color:var(--blue-mid);font-weight:700;font-size:13px;margin:12px 0;cursor:pointer;">+ Ajouter une étape</div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-08')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 08: Passagers -->
+  <div class="screen" id="screen-publish-08">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goBackFromPassengers()">←</button>
+      <div id="psb-08" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Combien de passagers BlaBlaCar pouvez-vous accepter ?</div>
+
+      <div class="counter">
+        <button class="counter-btn" onclick="changePassengers(-1)">−</button>
+        <div class="counter-value" id="passenger-count">3</div>
+        <button class="counter-btn" onclick="changePassengers(1)">+</button>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;color:var(--gray-text);margin-bottom:12px;">Options passagers</div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Max. 2 à l'arrière
+          <small>Le confort, c'est important ! Laissez un siège libre à l'arrière</small>
+        </div>
+        <button class="toggle" onclick="this.classList.toggle('on')"></button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Entre Femmes
+          <small>Rendez votre trajet visible uniquement par les femmes</small>
+        </div>
+        <button class="toggle" onclick="this.classList.toggle('on')"></button>
+      </div>
+
+      <div style="height:16px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-09')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 09: Réservation instantanée -->
+  <div class="screen" id="screen-publish-09">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-08')">←</button>
+      <div id="psb-09" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div style="text-align:center;font-size:64px;margin-bottom:16px;">⚡</div>
+      <div class="page-title">Activez la réservation instantanée pour vos passagers</div>
+
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+        <span style="font-size:18px;">🔔</span>
+        <div><div style="font-size:14px;font-weight:700;">Plus pratique</div><div style="font-size:12px;color:var(--gray-text);">Plus besoin de consulter chaque demande de passager avant qu'elle n'expire</div></div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:24px;">
+        <span style="font-size:18px;">⚡</span>
+        <div><div style="font-size:14px;font-weight:700;">Attirez plus de passagers</div><div style="font-size:12px;color:var(--gray-text);">Ils préfèrent une réponse immédiate</div></div>
+      </div>
+
+      <div class="large-option" onclick="goto('screen-publish-10')">
+        <div class="large-option-text"><strong style="color:var(--blue-mid);">Activer la réservation instantanée</strong></div>
+        <span>›</span>
+      </div>
+      <div class="large-option" onclick="goto('screen-publish-10')">
+        <div class="large-option-text"><strong>Consulter chaque demande de passager avant qu'elle n'expire</strong></div>
+        <span>›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 10: Prix -->
+  <div class="screen" id="screen-publish-10">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-09')">←</button>
+      <div id="psb-10" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Fixez votre prix par place</div>
+      <div class="counter">
+        <button class="counter-btn" onclick="changePrice(-1)">−</button>
+        <div class="price-display">
+          <span class="price-amount"><span id="price-val">8</span></span>
+          <span style="font-size:28px;font-weight:900;color:var(--green);"> €</span>
+        </div>
+        <button class="counter-btn" onclick="changePrice(1)">+</button>
+      </div>
+      <div style="text-align:center;margin-bottom:16px;">
+        <div class="recommended-badge">Prix conseillé : 7 € – 9 €</div>
+        <div style="font-size:12px;color:var(--gray-text);margin-top:4px;">Prix idéal pour ce trajet ! Vous obtiendrez des passagers en un rien de temps.</div>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Prix de trajets similaires</div>
+
+      <div class="similar-row">
+        <div>
+          <div class="similar-route">15:30 ——— 2h40 ——— 18:10</div>
+          <div class="similar-route">Paris → Caen</div>
+          <div style="font-size:12px;color:var(--gray-text);">Emmanuel ★ 5.0</div>
+        </div>
+        <div style="text-align:right;"><div class="similar-price">9 €</div><div style="font-size:11px;color:var(--gray-text);">Complet</div></div>
+      </div>
+
+      <div class="similar-row">
+        <div>
+          <div class="similar-route">19:00 ——— 3h10 ——— 22:10</div>
+          <div class="similar-route">Paris → Caen</div>
+          <div style="font-size:12px;color:var(--gray-text);">Manu ★ 4.28</div>
+        </div>
+        <div style="text-align:right;"><div class="similar-price">9 €</div><div style="font-size:11px;color:var(--gray-text);">Complet</div></div>
+      </div>
+
+      <div style="height:16px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-11')">Continuer</button>
+    </div>
+  </div>
+
+  <!-- PUBLISH 11: Assurance -->
+  <div class="screen" id="screen-publish-11">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-10')">←</button>
+      <div id="psb-11" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="insurance-icon">☂️</div>
+      <div class="page-title">Assurez votre voyage pour partir serein</div>
+
+      <ul class="check-list">
+        <li>Rien à avancer, 2,50 € seront déduits du montant reçu après le trajet</li>
+        <li>Franchise remboursée jusqu'à 1500 €</li>
+        <li>Assistance et remorquage vers le garage le plus proche en cas de problème</li>
+      </ul>
+
+      <div style="height:16px;"></div>
+      <div class="large-option" onclick="goto('screen-publish-12')">
+        <div class="large-option-text"><strong style="color:var(--blue-mid);">Assurer mon trajet</strong></div>
+        <span>›</span>
+      </div>
+      <div class="large-option" onclick="goto('screen-publish-12')">
+        <div class="large-option-text"><strong>Non, merci</strong></div>
+        <span>›</span>
+      </div>
+
+      <div style="font-size:11px;color:var(--gray-text);margin-top:12px;">En sélectionnant cette option, je reconnais avoir pris connaissance de la <span style="color:var(--blue-mid);">notice d'information</span> et du <span style="color:var(--blue-mid);">résumé des garanties</span>.</div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 12: Prêt à publier (preferences) -->
+  <div class="screen" id="screen-publish-12">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-11')">←</button>
+      <div id="psb-12" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page">
+      <div class="page-title">Prêt à publier votre trajet ?</div>
+
+      <!-- Each toggle-row has data-on and data-off labels that swap with state -->
+      <div class="toggle-row">
+        <div class="toggle-label pref-label" data-on="J'accepte les gros bagages" data-off="Je n'accepte pas les gros bagages">J'accepte les gros bagages</div>
+        <button class="toggle on pref-toggle" onclick="flipPref(this)"></button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label pref-label" data-on="Je fais des pauses sur le trajet" data-off="Je ne fais pas de pauses">Je fais des pauses sur le trajet</div>
+        <button class="toggle on pref-toggle" onclick="flipPref(this)"></button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label pref-label" data-on="J'autorise la cigarette dans la voiture" data-off="Je refuse la cigarette dans la voiture">Je refuse la cigarette dans la voiture</div>
+        <button class="toggle pref-toggle" onclick="flipPref(this)"></button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label pref-label" data-on="J'accepte les animaux" data-off="Je n'accepte pas les animaux">J'accepte les animaux</div>
+        <button class="toggle on pref-toggle" onclick="flipPref(this)"></button>
+      </div>
+
+      <div style="height:14px;"></div>
+      <textarea class="textarea-field" placeholder="Autre chose à dire ?"></textarea>
+
+      <div style="height:14px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-publish-13')">Publier le trajet</button>
+
+      <div style="font-size:10px;color:var(--gray-text);margin-top:14px;line-height:1.5;">
+        Dans le cadre d'un trajet en covoiturage, vous êtes soumis(e) aux dispositions des <span style="color:var(--blue-mid);">articles 1101 et suivants du code civil</span>. En publiant cette offre vous reconnaissez être non-professionnel(le).
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 13: Retour ? -->
+  <div class="screen" id="screen-publish-13">
+    <div class="publish-topbar">
+      <button class="back-btn" onclick="goto('screen-publish-12')">←</button>
+      <div id="psb-13" class="step-bar" style="padding:0;flex:1;"></div>
+    </div>
+    <div class="page" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;">
+      <div style="font-size:64px;margin-bottom:16px;">🗣</div>
+      <div class="page-title">Vous faites aussi le voyage retour ? Publiez votre trajet maintenant</div>
+      <div class="large-option" style="width:100%;margin-bottom:8px;" onclick="goto('screen-publish-01')">
+        <div class="large-option-text"><strong style="color:var(--blue-mid);">Oui, avec plaisir</strong></div>
+        <span>›</span>
+      </div>
+      <div class="large-option" style="width:100%;" onclick="goto('screen-publish-14')">
+        <div class="large-option-text"><strong>Non, merci</strong></div>
+        <span>›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLISH 14: Publié ! -->
+  <div class="screen" id="screen-publish-14">
+    <div class="banner-success">🎉 Votre trajet est publié !</div>
+    <div class="page">
+
+      <!-- NEW DRIVER BADGE — above checklist -->
+      <div style="background:linear-gradient(135deg,#fff3ee,#fff8f5);border:1px solid #ffcfb8;border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="font-size:28px;">🌟</span>
+          <div>
+            <div class="badge badge-new" style="margin-bottom:4px;">Nouveau conducteur</div>
+            <div style="font-size:12px;color:var(--gray-text);line-height:1.5;">Bienvenue dans la communauté ! Complétez votre profil pour rassurer vos futurs passagers et obtenir vos premières réservations.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="position:relative;">
+          <div class="avatar" style="width:56px;height:56px;font-size:22px;background:var(--gray-mid);">👤</div>
+          <div style="position:absolute;bottom:0;right:0;background:var(--red);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:2px solid white;font-size:10px;">⚠</div>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Dernière étape : vous devez vérifier votre profil</div>
+        </div>
+      </div>
+
+      <!-- Checklist: verified items have ✅, missing items have empty checkbox -->
+      <div class="verify-row" style="cursor:pointer;" onclick="showToast('📷 Ajout de photo en cours...')">
+        <div style="width:22px;height:22px;border:2px solid var(--gray-mid);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+        <span class="verify-icon">📷</span>
+        <span class="verify-text" style="color:var(--blue-mid);font-weight:700;">Ajoutez une photo de profil</span>
+        <span class="verify-status">›</span>
+      </div>
+      <div class="verify-row" style="cursor:pointer;" onclick="showToast('🪪 Vérification d\'identité...')">
+        <div style="width:22px;height:22px;border:2px solid var(--gray-mid);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+        <span class="verify-icon">🪪</span>
+        <span class="verify-text" style="color:var(--blue-mid);font-weight:700;">Vérifiez votre pièce d'identité</span>
+        <span class="verify-status">›</span>
+      </div>
+      <div class="verify-row">
+        <div style="width:22px;height:22px;border:2px solid var(--green);border-radius:6px;flex-shrink:0;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--green);">✓</div>
+        <span class="verify-icon">✉️</span>
+        <span class="verify-text">Adresse e-mail vérifiée</span>
+        <span class="verify-status" style="color:var(--green);">✓</span>
+      </div>
+      <div class="verify-row">
+        <div style="width:22px;height:22px;border:2px solid var(--green);border-radius:6px;flex-shrink:0;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--green);">✓</div>
+        <span class="verify-icon">📱</span>
+        <span class="verify-text">Numéro de téléphone vérifié</span>
+        <span class="verify-status" style="color:var(--green);">✓</span>
+      </div>
+
+      <div style="height:20px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-driver-home');showToast('Trajet publié avec succès !')">Voir mon trajet</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!--             PASSENGER SCREENS              -->
+  <!-- ═══════════════════════════════════════════ -->
+
+  <!-- PASSENGER HOME: Search -->
+  <div class="screen" id="screen-passenger-home">
+    <div class="search-home">
+      <h1>Où allez-vous ?</h1>
+      <div class="search-box">
+        <div class="search-row">
+          <div class="search-dot dot-start"></div>
+          <input type="text" placeholder="Ville de départ" value="Paris">
+        </div>
+        <div style="padding:0 12px;"><div style="width:2px;height:16px;background:var(--border);margin-left:4px;"></div></div>
+        <div class="search-row">
+          <div class="search-dot dot-end"></div>
+          <input type="text" placeholder="Ville d'arrivée" value="Nantes">
+        </div>
+        <div class="search-row" style="justify-content:space-between;">
+          <input type="text" placeholder="Date" value="Jeu. 13 Août" style="flex:1;">
+          <input type="text" placeholder="Passagers" value="1 passager" style="flex:1;border-left:1px solid var(--border);padding-left:10px;margin-left:10px;">
+        </div>
+        <div style="padding:8px;">
+          <button class="btn btn-primary" style="border-radius:var(--radius-sm);" onclick="goto('screen-passenger-results')">Rechercher</button>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 20px 0;">
+      <div class="section-title">Trajets récents</div>
+      <div class="card" style="cursor:pointer;" onclick="goto('screen-passenger-results')">
+        <div style="font-weight:700;font-size:14px;">Paris → Nantes</div>
+        <div style="font-size:12px;color:var(--gray-text);">Jeu. 13 Août · 1 passager</div>
+      </div>
+      <div class="card" style="cursor:pointer;">
+        <div style="font-weight:700;font-size:14px;">Paris → Strasbourg</div>
+        <div style="font-size:12px;color:var(--gray-text);">Ven. 20 Mars · 1 passager</div>
+      </div>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+
+  <!-- PASSENGER RESULTS -->
+  <div class="screen" id="screen-passenger-results">
+    <div style="background:white;border-bottom:1px solid var(--border);padding:12px 16px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;">
+        <span>Paris</span>
+        <span style="color:var(--blue-mid);">→</span>
+        <span>Nantes</span>
+        <span style="color:var(--gray-text);font-weight:600;">· Jeu. 13 Août</span>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-tag active">Départ le plus tôt</div>
+      <div class="filter-tag">Prix le plus bas</div>
+      <div class="filter-tag">⚡ Trajet flexible</div>
+      <div class="filter-tag">Super Driver</div>
+      <div class="filter-tag">Réservation instantanée</div>
+    </div>
+
+    <div class="trips-list">
+      <div style="font-size:12px;color:var(--gray-text);margin-bottom:10px;">5 trajets disponibles · Jeudi 13 Août</div>
+
+      <!-- Flexible trip -->
+      <div class="trip-card" onclick="goto('screen-passenger-trip-flex')">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+          <span class="badge badge-flex">⚡ Trajet flexible</span>
+          <span class="badge badge-new">🌟 Nouveau conducteur</span>
+        </div>
+        <div class="trip-route">
+          <span>08:50</span>
+          <div class="trip-line" style="flex:1;"></div>
+          <span>13:10</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-text);margin-bottom:8px;">
+          <span>Paris-10E</span>
+          <span>4h20</span>
+          <span>Nantes</span>
+        </div>
+        <div class="trip-meta">
+          <div class="driver-row">
+            <div class="avatar avatar-sm">T</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Thomas</div>
+              <div style="font-size:11px;color:var(--gray-text);">★ Nouveau · 1er trajet</div>
+            </div>
+          </div>
+          <div class="trip-price">8 €</div>
+        </div>
+      </div>
+
+      <!-- Normal trip 1 -->
+      <div class="trip-card" onclick="goto('screen-passenger-trip-detail')">
+        <div class="trip-route">
+          <span>09:00</span>
+          <div class="trip-line" style="flex:1;"></div>
+          <span>13:20</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-text);margin-bottom:8px;">
+          <span>Paris</span>
+          <span>4h20</span>
+          <span>Nantes</span>
+        </div>
+        <div class="trip-meta">
+          <div class="driver-row">
+            <div class="avatar avatar-sm" style="background:#dbeafe;">K</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Karim</div>
+              <div style="font-size:11px;color:var(--gray-text);">★ 4.9 · Super Driver 🏅</div>
+            </div>
+          </div>
+          <div class="trip-price">9 €</div>
+        </div>
+      </div>
+
+      <!-- Normal trip 2 -->
+      <div class="trip-card" onclick="goto('screen-passenger-trip-detail')">
+        <div class="trip-route">
+          <span>10:30</span>
+          <div class="trip-line" style="flex:1;"></div>
+          <span>14:50</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-text);margin-bottom:8px;">
+          <span>Paris</span>
+          <span>4h20</span>
+          <span>Nantes</span>
+        </div>
+        <div class="trip-meta">
+          <div class="driver-row">
+            <div class="avatar avatar-sm" style="background:#d1fae5;">M</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Matthieu</div>
+              <div style="font-size:11px;color:var(--gray-text);">★ 4.9 · ⚡ Réservation instantanée</div>
+            </div>
+          </div>
+          <div class="trip-price">8 €</div>
+        </div>
+      </div>
+
+      <!-- Normal trip 3 -->
+      <div class="trip-card" onclick="goto('screen-passenger-trip-detail')">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #86efac;font-size:10px;">👥 Max 2 à l'arrière</span>
+        </div>
+        <div class="trip-route">
+          <span>14:00</span>
+          <div class="trip-line" style="flex:1;"></div>
+          <span>18:20</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-text);margin-bottom:8px;">
+          <span>Paris</span>
+          <span>4h20</span>
+          <span>Nantes</span>
+        </div>
+        <div class="trip-meta">
+          <div class="driver-row">
+            <div class="avatar avatar-sm" style="background:#fce7f3;">S</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Solène</div>
+              <div style="font-size:11px;color:var(--gray-text);">★ 4.7</div>
+            </div>
+          </div>
+          <div class="trip-price">9 €</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+
+  <!-- PASSENGER TRIP DETAIL (normal) -->
+  <div class="screen" id="screen-passenger-trip-detail">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-passenger-results')">← Retour</button>
+    </div>
+    <div class="trip-detail-header">
+      <div class="trip-detail-route">Paris → Nantes</div>
+      <div class="trip-detail-meta">Jeudi 13 Août · 09:00 → 13:20 · 4h20 · 9 €</div>
+    </div>
+    <div style="padding:16px 20px;">
+      <div class="driver-card">
+        <div class="avatar" style="width:52px;height:52px;font-size:20px;background:#dbeafe;">K</div>
+        <div class="driver-info" style="flex:1;">
+          <strong>Karim</strong>
+          <span>⭐ 4.9 · 147 avis</span>
+        </div>
+        <span class="badge" style="background:#fff8e1;color:#f57f17;border:1px solid #ffe082;font-size:11px;">🏅 Super Driver</span>
+      </div>
+
+      <div class="timeline" style="margin-top:12px;">
+        <div class="tl-item">
+          <div class="tl-left">09:00</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-place">Paris</div><div class="tl-addr">Gare du Mans, Le Mans</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left" style="font-size:12px;">11:00<br/>-11:20</div>
+          <div class="tl-spine"><div class="tl-dot" style="background:var(--gray-mid);"></div><div class="tl-line" style="background:var(--gray-mid);"></div></div>
+          <div class="tl-content"><div class="tl-place" style="color:var(--gray-text);">Le Mans <span style="background:var(--gray-light);color:var(--gray-text);font-size:11px;padding:1px 6px;border-radius:40px;">+15 min (2 km)</span></div><div class="tl-addr">Parking de covoiturage</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">13:20</div>
+          <div class="tl-spine"><div class="tl-dot"></div></div>
+          <div class="tl-content"><div class="tl-place">Nantes</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:14px;">1 place disponible</span>
+        <span style="font-weight:800;font-size:16px;">9 €</span>
+      </div>
+
+      <div style="height:16px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-passenger-booking-confirm')">Réserver</button>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- PASSENGER TRIP DETAIL (flexible) -->
+  <div class="screen" id="screen-passenger-trip-flex">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-passenger-results')">← Retour</button>
+    </div>
+    <div class="trip-detail-header" style="background:linear-gradient(160deg,#4c1d95,#7c3aed);">
+      <div style="text-align:center;margin-bottom:6px;">
+        <span class="badge badge-flex" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3);">⚡ Trajet flexible</span>
+        <span class="badge badge-new" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3);margin-left:6px;">🌟 Nouveau conducteur</span>
+      </div>
+      <div class="trip-detail-route">Paris → Nantes</div>
+      <div class="trip-detail-meta">Jeudi 13 Août · 08:50 → 13:10 · 4h20 · 8 €</div>
+    </div>
+    <div style="padding:16px 20px;">
+      <div class="driver-card">
+        <div class="avatar" style="width:52px;height:52px;font-size:20px;background:#ede9fe;">T</div>
+        <div class="driver-info" style="flex:1;">
+          <strong>Thomas</strong>
+          <span>🌟 Nouveau conducteur · 1er trajet</span>
+        </div>
+      </div>
+
+      <!-- Flexible trip explanation -->
+      <div class="flex-booking-card">
+        <div class="flex-booking-header">
+          <span style="font-size:20px;">⚡</span>
+          <strong style="color:var(--badge-flex);">Ce conducteur est flexible sur les étapes !</strong>
+        </div>
+        <div style="font-size:13px;color:var(--gray-text);margin-bottom:10px;">Thomas peut faire un détour pour vous récupérer ou vous déposer. Il examinera votre demande avant d'accepter.</div>
+        <div style="display:flex;gap:12px;font-size:12px;">
+          <div><span style="font-weight:700;color:var(--badge-flex);">Max. détour :</span> 20 km</div>
+          <div><span style="font-weight:700;color:var(--badge-flex);">Max. temps :</span> 30 min</div>
+          <div><span style="font-weight:700;color:var(--badge-flex);">Étapes max :</span> 2</div>
+        </div>
+      </div>
+
+      <div class="timeline" style="margin-top:8px;">
+        <div class="tl-item">
+          <div class="tl-left">08:50</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line" style="border-left:2px dashed var(--badge-flex);background:transparent;width:0;"></div></div>
+          <div class="tl-content"><div class="tl-place">Paris-10E</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left" style="color:var(--badge-flex);font-size:12px;">~10:30<br/>-11:00</div>
+          <div class="tl-spine"><div class="tl-dot" style="background:var(--badge-flex);width:8px;height:8px;border:2px dashed var(--badge-flex);background:white;"></div><div class="tl-line" style="background:var(--badge-flex);"></div></div>
+          <div class="tl-content" style="padding-bottom:12px;">
+            <div style="color:var(--badge-flex);font-weight:700;font-size:13px;">Étape possible en cours de route</div>
+            <div style="font-size:11px;color:var(--gray-text);margin-top:2px;">Le Mans / Angers / Chartres…</div>
+            <div style="font-size:11px;color:var(--badge-flex);margin-top:4px;font-style:italic;">Proposez votre adresse ci-dessous ↓</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">13:10</div>
+          <div class="tl-spine"><div class="tl-dot"></div></div>
+          <div class="tl-content"><div class="tl-place">Nantes</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Proposer un point de ramassage ?</div>
+      <input class="input-field" type="text" placeholder="Mon adresse (optionnel)" style="margin-bottom:12px;">
+
+      <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:14px;">1 place</span>
+        <span style="font-weight:800;font-size:16px;">8 €</span>
+      </div>
+
+      <div style="height:16px;"></div>
+      <button class="btn btn-primary" onclick="goto('screen-passenger-booking-confirm-flex')">Envoyer la demande</button>
+      <div style="font-size:11px;color:var(--gray-text);text-align:center;margin-top:8px;">Le conducteur devra accepter votre demande</div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- PASSENGER BOOKING CONFIRM (normal) -->
+  <div class="screen" id="screen-passenger-booking-confirm">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-passenger-trip-detail')">← Retour</button>
+    </div>
+    <div class="booking-success">
+      <div class="success-icon">✅</div>
+      <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;margin-bottom:8px;">Réservation confirmée !</div>
+      <div style="font-size:14px;color:var(--gray-text);margin-bottom:24px;">Paris → Nantes · Jeu. 13 Août · 09:00</div>
+
+      <div class="card" style="width:100%;text-align:left;">
+        <div style="font-size:12px;font-weight:700;color:var(--gray-text);margin-bottom:8px;">VOTRE TRAJET</div>
+        <div class="driver-row" style="margin-bottom:12px;">
+          <div class="avatar avatar-sm" style="background:#dbeafe;">K</div>
+          <div style="font-size:14px;font-weight:700;">Karim · ★ 4.9</div>
+          <span class="badge" style="background:#fff8e1;color:#f57f17;border-color:#ffe082;font-size:10px;">🏅 Super Driver</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span>1 place · 9 €</span>
+          <span style="color:var(--green);font-weight:700;">Payé ✓</span>
+        </div>
+      </div>
+
+      <div style="height:16px;width:100%;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="goto('screen-passenger-home');showToast('Bon voyage ! 🚗')">Voir mes trajets</button>
+    </div>
+  </div>
+
+  <!-- PASSENGER BOOKING CONFIRM (flexible) -->
+  <div class="screen" id="screen-passenger-booking-confirm-flex">
+    <div class="page-header">
+      <button class="back-btn" onclick="goto('screen-passenger-trip-flex')">← Retour</button>
+    </div>
+    <div class="booking-success">
+      <div class="success-icon" style="background:#f3f0ff;font-size:36px;">⚡</div>
+      <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;margin-bottom:8px;">Demande envoyée !</div>
+      <div style="font-size:14px;color:var(--gray-text);margin-bottom:6px;">Paris → Nantes · Jeu. 13 Août · 08:50</div>
+      <div style="font-size:12px;color:var(--badge-flex);font-weight:700;margin-bottom:24px;">⚡ Trajet flexible – en attente de confirmation</div>
+
+      <div class="flex-request-card" style="width:100%;text-align:left;">
+        <div style="font-size:12px;font-weight:700;color:var(--badge-flex);margin-bottom:8px;">VOTRE DEMANDE FLEXIBLE</div>
+        <div class="driver-row" style="margin-bottom:12px;">
+          <div class="avatar avatar-sm" style="background:#ede9fe;">T</div>
+          <div style="font-size:14px;font-weight:700;">Thomas · 🌟 Nouveau conducteur</div>
+        </div>
+        <div style="font-size:13px;color:var(--gray-text);">Thomas va examiner votre demande. Vous serez notifié dès qu'il répond.</div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:13px;">
+          <span>1 place · 8 €</span>
+          <span style="color:var(--badge-flex);font-weight:700;">En attente</span>
+        </div>
+      </div>
+
+      <div style="height:16px;width:100%;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="goto('screen-passenger-home');showToast('Demande envoyée ! En attente de Thomas...')">Retour à l'accueil</button>
+    </div>
+  </div>
+
+  <!-- ═══ BOTTOM NAV ═══ -->
+  <nav class="bottom-nav" id="main-bottom-nav">
+    <button class="bottom-btn active" id="bnav-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Trajets
+    </button>
+    <button class="bottom-btn" id="bnav-publish" onclick="switchTab('publish')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Publier
+    </button>
+    <button class="bottom-btn" id="bnav-inbox" onclick="switchTab('inbox')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      Messages
+    </button>
+    <button class="bottom-btn" id="bnav-profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Profil
+    </button>
+  </nav>
+
+</div>
+
+<script>
+// ── STATE ──
+let mode = 'driver';
+let hour = 8, min = 0, passengers = 3, price = 8;
+let lastStopMode = 'flex';
+
+// ── STEP BAR RENDERING ──
+// Canonical ordered list of screens per branch (stopMode 'flex', 'manual', 'none')
+// Each entry: [screenId, barElementId]
+// Total steps = array length; current = index+1
+const PUBLISH_STEPS_FLEX = [
+  'screen-publish-01','screen-publish-02','screen-publish-03',
+  'screen-publish-04','screen-publish-05','screen-publish-06a',
+  'screen-publish-06b','screen-publish-07','screen-publish-08',
+  'screen-publish-09','screen-publish-10','screen-publish-11',
+  'screen-publish-12','screen-publish-13'
+];
+const PUBLISH_STEPS_MANUAL = [
+  'screen-publish-01','screen-publish-02','screen-publish-03',
+  'screen-publish-04','screen-publish-05','screen-publish-06a',
+  'screen-publish-06b','screen-publish-07-manual','screen-publish-08',
+  'screen-publish-09','screen-publish-10','screen-publish-11',
+  'screen-publish-12','screen-publish-13'
+];
+const PUBLISH_STEPS_NONE = [
+  'screen-publish-01','screen-publish-02','screen-publish-03',
+  'screen-publish-04','screen-publish-05','screen-publish-06a',
+  'screen-publish-06b','screen-publish-08',
+  'screen-publish-09','screen-publish-10','screen-publish-11',
+  'screen-publish-12','screen-publish-13'
+];
+
+// map screen id → bar element id
+const SCREEN_TO_BAR = {
+  'screen-publish-01':'psb-01','screen-publish-02':'psb-02','screen-publish-03':'psb-03',
+  'screen-publish-04':'psb-04','screen-publish-05':'psb-05','screen-publish-06a':'psb-06a',
+  'screen-publish-06b':'psb-06b','screen-publish-07':'psb-07','screen-publish-07-manual':'psb-07m',
+  'screen-publish-08':'psb-08','screen-publish-09':'psb-09','screen-publish-10':'psb-10',
+  'screen-publish-11':'psb-11','screen-publish-12':'psb-12','screen-publish-13':'psb-13'
+};
+
+function renderStepBar(screenId) {
+  const barId = SCREEN_TO_BAR[screenId];
+  if (!barId) return;
+  const el = document.getElementById(barId);
+  if (!el) return;
+
+  const steps = lastStopMode === 'manual' ? PUBLISH_STEPS_MANUAL
+              : lastStopMode === 'none'   ? PUBLISH_STEPS_NONE
+              :                             PUBLISH_STEPS_FLEX;
+
+  const total = steps.length;
+  const current = steps.indexOf(screenId); // 0-based; -1 if not found
+  if (current === -1) return;
+
+  el.innerHTML = steps.map((_, i) =>
+    `<div class="step-dot${i <= current ? ' done' : ''}"></div>`
+  ).join('');
+}
+
+
+// ── NAVIGATION ──
+function goto(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const s = document.getElementById(screenId);
+  if (s) s.classList.add('active');
+
+  // Render the dynamic step bar for publish screens
+  renderStepBar(screenId);
+
+  // Show/hide bottom nav
+  const noNav = ['screen-publish-01','screen-publish-02','screen-publish-03',
+    'screen-publish-04','screen-publish-05','screen-publish-06a','screen-publish-06b',
+    'screen-publish-07','screen-publish-07-manual','screen-publish-08','screen-publish-09',
+    'screen-publish-10','screen-publish-11','screen-publish-12','screen-publish-13','screen-publish-14',
+    'screen-driver-booking-request','screen-driver-trip-detail','screen-driver-trip-paris-nantes',
+    'screen-passenger-trip-detail','screen-passenger-trip-flex',
+    'screen-passenger-booking-confirm','screen-passenger-booking-confirm-flex'];
+
+  document.getElementById('main-bottom-nav').style.display = noNav.includes(screenId) ? 'none' : 'flex';
+}
+
+function switchMode(m) {
+  mode = m;
+  document.getElementById('tab-driver').classList.toggle('active', m === 'driver');
+  document.getElementById('tab-passenger').classList.toggle('active', m === 'passenger');
+
+  if (m === 'driver') {
+    goto('screen-driver-home');
+    updateBottomNavDriver();
+  } else {
+    goto('screen-passenger-home');
+    updateBottomNavPassenger();
+  }
+  switchTab('home');
+}
+
+function updateBottomNavDriver() {
+  const pub = document.getElementById('bnav-publish');
+  pub.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Publier`;
+  pub.onclick = () => switchTab('publish');
+}
+
+function updateBottomNavPassenger() {
+  const pub = document.getElementById('bnav-publish');
+  pub.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Rechercher`;
+  pub.onclick = () => { switchTab('publish'); goto('screen-passenger-home'); };
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.bottom-btn').forEach(b => b.classList.remove('active'));
+  const mapping = {home:'bnav-home',publish:'bnav-publish',inbox:'bnav-inbox',profile:'bnav-profile'};
+  if (mapping[tab]) document.getElementById(mapping[tab]).classList.add('active');
+
+  if (tab === 'home') {
+    goto(mode === 'driver' ? 'screen-driver-home' : 'screen-passenger-home');
+  } else if (tab === 'publish') {
+    if (mode === 'driver') goto('screen-publish-01');
+    else goto('screen-passenger-home');
+  } else if (tab === 'inbox') {
+    showToast('💬 Messagerie – aucun nouveau message');
+  } else if (tab === 'profile') {
+    showToast('👤 Profil – en cours de développement');
+  }
+}
+
+// ── PUBLISH FLOW ──
+function debounceDeparture(val) {
+  if (val.length > 2) {
+    setTimeout(() => {
+      document.getElementById('departure-suggestions').innerHTML = `
+        <div class="card" style="cursor:pointer;border-color:var(--blue-mid);background:#f0f8ff;" onclick="goto('screen-publish-02')">
+          <div style="font-weight:700;">234 Rue du Faubourg Saint-Martin, Paris</div>
+          <div style="font-size:12px;color:var(--gray-text);">Paris, Île-de-France, France</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="goto('screen-publish-02')">
+          <div style="font-weight:700;">Paris-Est, Paris</div>
+          <div style="font-size:12px;color:var(--gray-text);">10ème arrondissement, Paris</div>
+        </div>
+      `;
+    }, 300);
+  }
+}
+
+function selectDate(el) {
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  setTimeout(() => goto('screen-publish-05'), 400);
+}
+
+function changeTime(part, delta) {
+  if (part === 'h') { hour = (hour + delta + 24) % 24; document.getElementById('time-hour').textContent = String(hour).padStart(2,'0'); }
+  else { min = (min + delta * 15 + 60) % 60; document.getElementById('time-min').textContent = String(min).padStart(2,'0'); }
+}
+
+function selectRoute(id) {
+  document.querySelectorAll('.route-option').forEach(r => { r.classList.remove('selected'); r.querySelector('.radio-circle').style.cssText = ''; });
+  const el = document.getElementById(id);
+  el.classList.add('selected');
+}
+
+function selectStopMode(m) {
+  lastStopMode = m;
+  document.querySelectorAll('#screen-publish-06b .large-option').forEach(o => o.classList.remove('selected'));
+  const map = {flex:'flex-opt',manual:'manual-opt',none:'no-opt'};
+  document.getElementById(map[m]).classList.add('selected');
+  setTimeout(() => {
+    if (m === 'flex') goto('screen-publish-07');
+    else if (m === 'manual') goto('screen-publish-07-manual');
+    else goto('screen-publish-08');
+  }, 300);
+}
+
+function goBackFromPassengers() {
+  if (lastStopMode === 'flex') goto('screen-publish-07');
+  else if (lastStopMode === 'manual') goto('screen-publish-07-manual');
+  else goto('screen-publish-06b');
+}
+
+function changePassengers(d) {
+  passengers = Math.max(1, Math.min(8, passengers + d));
+  document.getElementById('passenger-count').textContent = passengers;
+}
+
+function changePrice(d) {
+  price = Math.max(1, price + d);
+  document.getElementById('price-val').textContent = price;
+}
+
+// ── PREF TOGGLE with adaptive label ──
+function flipPref(btn) {
+  btn.classList.toggle('on');
+  const isOn = btn.classList.contains('on');
+  const label = btn.previousElementSibling;
+  if (label && label.dataset.on && label.dataset.off) {
+    label.textContent = isOn ? label.dataset.on : label.dataset.off;
+  }
+}
+
+function toggleStep(el) {
+  const check = el.querySelector('.step-check');
+  check.classList.toggle('checked');
+  if (check.classList.contains('checked')) {
+    check.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>';
+  } else {
+    check.innerHTML = '';
+  }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── INIT ──
+goto('screen-driver-home');
+updateBottomNavDriver();
+</script>
+</body>
+</html>
